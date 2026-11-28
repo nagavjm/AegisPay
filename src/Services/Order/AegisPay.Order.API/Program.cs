@@ -1,7 +1,9 @@
 using AegisPay.BuildingBlocks.Observability;
+using AegisPay.Order.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAegisPayObservability("AegisPay.Order.API");
+builder.Services.AddOrderInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 app.UseAegisPayCorrelationId();
