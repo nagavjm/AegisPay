@@ -3,7 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { AegisPayApiService, ProductResponse } from '../../core/services/aegispay-api.service';
+import { AegisPayApiService, InventoryStockResponse, ProductResponse } from '../../core/services/aegispay-api.service';
 
 @Component({
   selector: 'app-product-details',
@@ -25,21 +25,21 @@ import { AegisPayApiService, ProductResponse } from '../../core/services/aegispa
             <span class="category-pill">{{ p.category }} &bull; SKU: {{ p.sku }}</span>
             <h2>{{ p.name }}</h2>
             <p class="price">{{ p.price | currency: p.currency }}</p>
-            <p [class]="p.isAvailable ? 'stock-in' : 'stock-out'">
-              {{ p.isAvailable ? 'Available for Order' : 'Currently Out of Stock' }}
+            <p [class]="availabilityClass(p)">
+              {{ availabilityText(p) }}
             </p>
             <p class="full-desc">{{ p.description }}</p>
 
             <div class="buy-row">
               <label class="qty-label">
                 Quantity
-                <input type="number" min="1" max="100" [(ngModel)]="quantity" />
+                <input type="number" min="1" [max]="stock()?.availableQuantity ?? 100" [(ngModel)]="quantity" />
               </label>
 
               <button
                 type="button"
                 class="btn-primary"
-                [disabled]="!p.isAvailable || adding() || quantity < 1"
+                [disabled]="isOutOfStock(p) || adding() || quantity < 1"
                 (click)="addToCart(p)"
               >
                 {{ adding() ? 'Adding to Cart...' : 'Add to Cart' }}
@@ -64,6 +64,7 @@ import { AegisPayApiService, ProductResponse } from '../../core/services/aegispa
     .info h2 { margin: 0.75rem 0 0.25rem; color: #f8fafc; }
     .price { font-size: 1.5rem; font-weight: 700; color: #38bdf8; margin: 0.5rem 0; }
     .stock-in { color: #34d399; font-weight: 600; }
+    .stock-low { color: #fbbf24; font-weight: 700; }
     .stock-out { color: #f87171; font-weight: 600; }
     .full-desc { color: #cbd5e1; line-height: 1.6; }
     .buy-row { display: flex; align-items: flex-end; gap: 1rem; margin-top: 1.25rem; }
@@ -80,6 +81,7 @@ export class ProductDetailsComponent implements OnInit {
   private readonly auth = inject(AuthService);
 
   readonly product = signal<ProductResponse | null>(null);
+  readonly stock = signal<InventoryStockResponse | null>(null);
   readonly loading = signal(false);
   readonly adding = signal(false);
   readonly error = signal<string | null>(null);
@@ -98,12 +100,40 @@ export class ProductDetailsComponent implements OnInit {
       next: p => {
         this.product.set(p);
         this.loading.set(false);
+        this.api.getInventoryStock(p.id).subscribe({
+          next: s => this.stock.set(s),
+          error: () => {}
+        });
       },
       error: err => {
         this.error.set(err?.error?.detail ?? 'Product not found.');
         this.loading.set(false);
       }
     });
+  }
+
+  isOutOfStock(p: ProductResponse): boolean {
+    if (!p.isAvailable) return true;
+    const s = this.stock();
+    return s !== null && s.availableQuantity <= 0;
+  }
+
+  availabilityText(p: ProductResponse): string {
+    if (!p.isAvailable) return 'Currently Out of Stock';
+    const s = this.stock();
+    if (!s) return 'Available for Order';
+    if (s.availableQuantity <= 0) return 'Currently Out of Stock';
+    if (s.availableQuantity < 10) return `Only ${s.availableQuantity} left!`;
+    return 'Available for Order';
+  }
+
+  availabilityClass(p: ProductResponse): string {
+    if (!p.isAvailable) return 'stock-out';
+    const s = this.stock();
+    if (!s) return 'stock-in';
+    if (s.availableQuantity <= 0) return 'stock-out';
+    if (s.availableQuantity < 10) return 'stock-low';
+    return 'stock-in';
   }
 
   addToCart(product: ProductResponse): void {

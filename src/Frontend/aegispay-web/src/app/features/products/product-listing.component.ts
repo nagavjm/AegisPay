@@ -3,7 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { AegisPayApiService, ProductResponse } from '../../core/services/aegispay-api.service';
+import { AegisPayApiService, InventoryStockResponse, ProductResponse } from '../../core/services/aegispay-api.service';
 
 @Component({
   selector: 'app-product-listing',
@@ -61,8 +61,8 @@ import { AegisPayApiService, ProductResponse } from '../../core/services/aegispa
               <div class="product-body">
                 <div class="meta-row">
                   <span class="category-pill">{{ product.category }}</span>
-                  <span [class]="product.isAvailable ? 'stock-in' : 'stock-out'">
-                    {{ product.isAvailable ? 'In Stock' : 'Out of Stock' }}
+                  <span [class]="stockBadgeClass(product)">
+                    {{ stockBadgeText(product) }}
                   </span>
                 </div>
                 <h3>{{ product.name }}</h3>
@@ -75,7 +75,7 @@ import { AegisPayApiService, ProductResponse } from '../../core/services/aegispa
                   <button
                     type="button"
                     class="btn-primary"
-                    [disabled]="!product.isAvailable || addingId() === product.id"
+                    [disabled]="isOutOfStock(product) || addingId() === product.id"
                     (click)="addToCart(product)"
                   >
                     {{ addingId() === product.id ? 'Adding...' : 'Add to Cart' }}
@@ -114,6 +114,7 @@ import { AegisPayApiService, ProductResponse } from '../../core/services/aegispa
     .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; }
     .category-pill { background: #1e293b; color: #93c5fd; padding: 0.15rem 0.5rem; border-radius: 999px; }
     .stock-in { color: #34d399; font-weight: 600; }
+    .stock-low { color: #fbbf24; font-weight: 700; }
     .stock-out { color: #f87171; font-weight: 600; }
     .product-body h3 { margin: 0.25rem 0 0; font-size: 1.05rem; color: #f8fafc; }
     .desc { color: #94a3b8; font-size: 0.85rem; margin: 0; flex: 1; }
@@ -138,6 +139,7 @@ export class ProductListingComponent implements OnInit {
   private readonly auth = inject(AuthService);
 
   readonly products = signal<ProductResponse[]>([]);
+  readonly stockMap = signal<Map<string, InventoryStockResponse>>(new Map());
   readonly categories = signal<string[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -179,6 +181,16 @@ export class ProductListingComponent implements OnInit {
         this.totalPages.set(res.totalPages);
         this.totalCount.set(res.totalCount);
         this.loading.set(false);
+        for (const p of res.items) {
+          this.api.getInventoryStock(p.id).subscribe({
+            next: stock => {
+              const next = new Map(this.stockMap());
+              next.set(p.id, stock);
+              this.stockMap.set(next);
+            },
+            error: () => {}
+          });
+        }
       },
       error: err => {
         this.error.set(err?.error?.detail ?? 'Unable to load products through Ocelot API Gateway.');
@@ -195,6 +207,30 @@ export class ProductListingComponent implements OnInit {
   changePage(newPage: number): void {
     this.page.set(newPage);
     this.loadProducts();
+  }
+
+  isOutOfStock(product: ProductResponse): boolean {
+    if (!product.isAvailable) return true;
+    const stock = this.stockMap().get(product.id);
+    return stock !== undefined && stock.availableQuantity <= 0;
+  }
+
+  stockBadgeText(product: ProductResponse): string {
+    if (!product.isAvailable) return 'Out of Stock';
+    const stock = this.stockMap().get(product.id);
+    if (stock === undefined) return 'In Stock';
+    if (stock.availableQuantity <= 0) return 'Out of Stock';
+    if (stock.availableQuantity < 10) return `${stock.availableQuantity} left`;
+    return 'In Stock';
+  }
+
+  stockBadgeClass(product: ProductResponse): string {
+    if (!product.isAvailable) return 'stock-out';
+    const stock = this.stockMap().get(product.id);
+    if (stock === undefined) return 'stock-in';
+    if (stock.availableQuantity <= 0) return 'stock-out';
+    if (stock.availableQuantity < 10) return 'stock-low';
+    return 'stock-in';
   }
 
   addToCart(product: ProductResponse): void {
