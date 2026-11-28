@@ -60,6 +60,54 @@ export interface CartResponse {
   items: CartItemResponse[];
 }
 
+export interface CheckoutValidatedItem {
+  productId: string;
+  productName: string;
+  unitPrice: number;
+  currency: string;
+  quantity: number;
+  lineTotal: number;
+  isAvailable: boolean;
+  availableStock: number;
+}
+
+export interface CheckoutValidationResponse {
+  cartId: string;
+  customerId: string;
+  isValid: boolean;
+  validationErrors: string[];
+  currency: string;
+  subtotal: number;
+  discountAmount: number;
+  finalAmount: number;
+  items: CheckoutValidatedItem[];
+}
+
+export interface DeliveryAddressDto {
+  fullName: string;
+  email: string;
+  street: string;
+  city: string;
+  postalCode: string;
+  country: string;
+}
+
+export interface SubmitCheckoutRequest {
+  customerId: string;
+  deliveryAddress: DeliveryAddressDto;
+}
+
+export interface SubmitCheckoutResponse {
+  orderId: string;
+  orderStatus: string;
+  paymentId?: string;
+  paymentStatus?: string;
+  providerReference?: string;
+  failureReason?: string;
+  currency: string;
+  totalAmount: number;
+}
+
 export interface CreateOrderRequest {
   customerId: string;
   currency: string;
@@ -140,6 +188,20 @@ export class AegisPayApiService {
     return this.http.delete<CartResponse>(`${this.baseUrl}/cart/items/${productId}`, {
       params: new HttpParams().set('customerId', customerId)
     });
+  }
+
+  validateCheckout(customerId: string): Observable<CheckoutValidationResponse> {
+    return this.http.post<CheckoutValidationResponse>(`${this.baseUrl}/checkout/validate`, { customerId });
+  }
+
+  submitCheckout(payload: SubmitCheckoutRequest, idempotencyKey: string): Observable<SubmitCheckoutResponse> {
+    const headers = new HttpHeaders({ 'Idempotency-Key': idempotencyKey });
+    return this.http.post<SubmitCheckoutResponse>(`${this.baseUrl}/checkout/submit`, payload, { headers });
+  }
+
+  retryCheckoutPayment(orderId: string, customerId: string, idempotencyKey: string): Observable<SubmitCheckoutResponse> {
+    const headers = new HttpHeaders({ 'Idempotency-Key': idempotencyKey });
+    return this.http.post<SubmitCheckoutResponse>(`${this.baseUrl}/checkout/${orderId}/retry-payment`, { customerId }, { headers });
   }
 
   createOrder(payload: CreateOrderRequest): Observable<OrderResponse> {
