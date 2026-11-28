@@ -1,0 +1,11 @@
+replicaCount: 2
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+env:
+  ASPNETCORE_ENVIRONMENT: Production
+
+pdb:
+  enabled: true
+  minAvailable: 1

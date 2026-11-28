@@ -1,0 +1,17 @@
+replicaCount: 2
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+env:
+  ASPNETCORE_ENVIRONMENT: Production
+  Services__ProductApiUrl: "http://product-service:8080"
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+keda:
+  enabled: true
+  minReplicaCount: 1
+  maxReplicaCount: 5

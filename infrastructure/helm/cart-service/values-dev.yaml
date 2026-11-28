@@ -1,0 +1,6 @@
+replicaCount: 1
+autoscaling:
+  enabled: false
+env:
+  ASPNETCORE_ENVIRONMENT: Development
+  Services__ProductApiUrl: "http://product-service:8080"

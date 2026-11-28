@@ -90,9 +90,11 @@ stages:
                 docker build -f src/Services/Payment/AegisPay.Payment.API/Dockerfile -t $(acrName).azurecr.io/payment-service:$TAG .
                 docker build -f src/Services/Inventory/AegisPay.Inventory.API/Dockerfile -t $(acrName).azurecr.io/inventory-service:$TAG .
                 docker build -f src/Services/Notification/AegisPay.Notification.API/Dockerfile -t $(acrName).azurecr.io/notification-service:$TAG .
+                docker build -f src/Services/Product/AegisPay.Product.API/Dockerfile -t $(acrName).azurecr.io/product-service:$TAG .
+                docker build -f src/Services/Cart/AegisPay.Cart.API/Dockerfile -t $(acrName).azurecr.io/cart-service:$TAG .
                 docker build -f src/Frontend/aegispay-web/Dockerfile -t $(acrName).azurecr.io/aegispay-web:$TAG .
 
-                for img in aegispay-gateway order-service payment-service inventory-service notification-service aegispay-web; do
+                for img in aegispay-gateway order-service payment-service inventory-service notification-service product-service cart-service aegispay-web; do
                   docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --exit-code 1 --severity CRITICAL,HIGH $(acrName).azurecr.io/$img:$TAG
                   docker push $(acrName).azurecr.io/$img:$TAG
                 done
@@ -113,7 +115,7 @@ stages:
                 az aks get-credentials --resource-group $(aksResourceGroup) --name $(aksClusterName) --overwrite-existing
                 kubectl apply -f infrastructure/kubernetes/namespaces/namespaces.yaml
                 TAG=$(Build.BuildId)
-                for chart in aegispay-gateway order-service payment-service inventory-service notification-service aegispay-web; do
+                for chart in aegispay-gateway order-service payment-service inventory-service notification-service product-service cart-service aegispay-web; do
                   helm upgrade --install $chart infrastructure/helm/$chart \
                     --namespace $(aksNamespace) \
                     -f infrastructure/helm/$chart/values-prod.yaml \
