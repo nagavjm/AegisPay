@@ -9,11 +9,16 @@ builder.Configuration
     .AddJsonFile($"ocelot.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true);
 
 builder.Services.AddAegisPayObservability("AegisPay.API.Gateway");
+builder.Services.ConfigureHttpClientDefaults(http =>
+{
+    http.AddStandardResilienceHandler();
+});
 builder.Services.AddOcelot(builder.Configuration);
 
 var app = builder.Build();
 
 app.UseAegisPayCorrelationId();
+app.UseExceptionHandler();
 app.MapAegisPayHealthChecks();
 
 app.MapGet("/", () => Results.Ok(new
