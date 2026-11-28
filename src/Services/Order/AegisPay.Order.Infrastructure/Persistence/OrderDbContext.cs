@@ -9,6 +9,8 @@ namespace AegisPay.Order.Infrastructure.Persistence;
 public sealed class OrderDbContext(DbContextOptions<OrderDbContext> options)
     : DbContext(options), IUnitOfWork
 {
+    public DbSet<Domain.Order> Orders => Set<Domain.Order>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(OrderDbContext).Assembly);

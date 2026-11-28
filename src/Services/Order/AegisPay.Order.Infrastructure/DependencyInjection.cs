@@ -1,4 +1,5 @@
 using AegisPay.BuildingBlocks.Abstractions;
+using AegisPay.Order.Domain;
 using AegisPay.Order.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -33,6 +34,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<OrderDbContext>());
+        services.AddScoped<IOrderRepository, OrderRepository>();
 
         return services;
     }
