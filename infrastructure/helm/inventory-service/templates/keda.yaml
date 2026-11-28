@@ -1,0 +1,17 @@
+﻿{{- if .Values.keda.enabled }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ include "chart.fullname" . }}-keda
+spec:
+  scaleTargetRef:
+    name: {{ include "chart.fullname" . }}
+  minReplicaCount: {{ .Values.keda.minReplicaCount }}
+  maxReplicaCount: {{ .Values.keda.maxReplicaCount }}
+  triggers:
+    - type: azure-servicebus
+      metadata:
+        topicName: {{ .Values.keda.topicName | quote }}
+        subscriptionName: {{ .Values.keda.subscriptionName | quote }}
+        messageCount: {{ .Values.keda.messageCount | quote }}
+{{- end }}

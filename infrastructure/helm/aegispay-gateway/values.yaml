@@ -31,3 +31,7 @@ autoscaling:
 
 env:
   ASPNETCORE_ENVIRONMENT: Production
+
+pdb:
+  enabled: false
+  minAvailable: 1

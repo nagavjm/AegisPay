@@ -31,3 +31,15 @@ autoscaling:
 
 env:
   ASPNETCORE_ENVIRONMENT: Production
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+keda:
+  enabled: false
+  minReplicaCount: 1
+  maxReplicaCount: 3
+  topicName: "aegispay-inventory"
+  subscriptionName: "payment-sub"
+  messageCount: "10"
