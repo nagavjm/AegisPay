@@ -108,6 +108,25 @@ export interface SubmitCheckoutResponse {
   totalAmount: number;
 }
 
+export interface UpdateProductRequest {
+  name: string;
+  description: string;
+  category: string;
+  price: number;
+  currency: string;
+  imageUrl: string;
+  isAvailable: boolean;
+}
+
+export interface InventoryStockResponse {
+  id: string;
+  sku: string;
+  name: string;
+  unitPrice: number;
+  availableQuantity: number;
+  reservedQuantity: number;
+}
+
 export interface CreateOrderRequest {
   customerId: string;
   currency: string;
@@ -202,6 +221,44 @@ export class AegisPayApiService {
   retryCheckoutPayment(orderId: string, customerId: string, idempotencyKey: string): Observable<SubmitCheckoutResponse> {
     const headers = new HttpHeaders({ 'Idempotency-Key': idempotencyKey });
     return this.http.post<SubmitCheckoutResponse>(`${this.baseUrl}/checkout/${orderId}/retry-payment`, { customerId }, { headers });
+  }
+
+  getAllProductsAdmin(): Observable<PagedProductResponse> {
+    const params = new HttpParams()
+      .set('includeInactive', 'true')
+      .set('pageSize', '100');
+    return this.http.get<PagedProductResponse>(`${this.baseUrl}/products`, { params });
+  }
+
+  updateProduct(productId: string, payload: UpdateProductRequest): Observable<ProductResponse> {
+    return this.http.put<ProductResponse>(`${this.baseUrl}/products/${productId}`, payload);
+  }
+
+  activateProduct(productId: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/products/${productId}/activate`, {});
+  }
+
+  deactivateProduct(productId: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/products/${productId}/deactivate`, {});
+  }
+
+  getInventoryStock(productId: string): Observable<InventoryStockResponse> {
+    return this.http.get<InventoryStockResponse>(`${this.baseUrl}/inventory/products/${productId}`);
+  }
+
+  restockInventory(
+    productId: string,
+    quantity: number,
+    sku?: string,
+    name?: string,
+    unitPrice?: number
+  ): Observable<InventoryStockResponse> {
+    return this.http.post<InventoryStockResponse>(`${this.baseUrl}/inventory/products/${productId}/restock`, {
+      quantity,
+      sku,
+      name,
+      unitPrice
+    });
   }
 
   createOrder(payload: CreateOrderRequest): Observable<OrderResponse> {

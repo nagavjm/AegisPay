@@ -35,6 +35,9 @@ public sealed class ProductStock : AuditableAggregateRoot
     public static ProductStock Create(string sku, string name, decimal unitPrice, int initialQuantity) =>
         new(Guid.NewGuid(), sku, name, unitPrice, initialQuantity);
 
+    public static ProductStock CreateForProduct(Guid productId, string sku, string name, decimal unitPrice, int initialQuantity) =>
+        new(productId, sku, name, unitPrice, initialQuantity);
+
     public Result<StockReservation> Reserve(Guid orderId, int quantity, DateTime utcNow)
     {
         if (quantity <= 0)

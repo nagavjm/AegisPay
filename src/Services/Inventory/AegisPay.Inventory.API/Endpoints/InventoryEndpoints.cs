@@ -1,10 +1,13 @@
 using AegisPay.Inventory.Application.Products.CreateProductStock;
 using AegisPay.Inventory.Application.Products.GetProductStock;
+using AegisPay.Inventory.Application.Products.RestockProduct;
 using AegisPay.Inventory.Application.Reservations.ReleaseInventory;
 using AegisPay.Inventory.Application.Reservations.ReserveInventory;
 using MediatR;
 
 namespace AegisPay.Inventory.API.Endpoints;
+
+public sealed record RestockProductRequest(int Quantity, string? Sku = null, string? Name = null, decimal? UnitPrice = null);
 
 public static class InventoryEndpoints
 {
@@ -22,6 +25,18 @@ public static class InventoryEndpoints
         {
             var product = await sender.Send(new GetProductStockQuery(productId), ct);
             return Results.Ok(product);
+        });
+
+        group.MapPost("/products/{productId:guid}/restock", async (
+            Guid productId,
+            RestockProductRequest request,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var updated = await sender.Send(
+                new RestockProductCommand(productId, request.Quantity, request.Sku, request.Name, request.UnitPrice),
+                ct);
+            return Results.Ok(updated);
         });
 
         group.MapPost("/reservations", async (ReserveInventoryCommand command, ISender sender, CancellationToken ct) =>
