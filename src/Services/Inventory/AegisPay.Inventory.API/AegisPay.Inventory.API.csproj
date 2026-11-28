@@ -4,6 +4,7 @@
     <ProjectReference Include="..\AegisPay.Inventory.Application\AegisPay.Inventory.Application.csproj" />
     <ProjectReference Include="..\AegisPay.Inventory.Infrastructure\AegisPay.Inventory.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Observability\AegisPay.BuildingBlocks.Observability.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Security\AegisPay.BuildingBlocks.Security.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
