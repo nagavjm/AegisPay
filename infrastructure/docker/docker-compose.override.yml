@@ -1,0 +1,4 @@
+services:
+  aegispay-gateway:
+    environment:
+      - Logging__LogLevel__Default=Information

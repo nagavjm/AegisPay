@@ -1,0 +1,107 @@
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+  acrName: 'acraegispaydev'
+  aksResourceGroup: 'rg-aegispay-dev'
+  aksClusterName: 'aks-aegispay-dev'
+  aksNamespace: 'aegispay'
+
+stages:
+  - stage: BuildAndTest
+    displayName: 'Build, Test & Helm Lint'
+    jobs:
+      - job: DotNet
+        displayName: 'Build & Test .NET 9'
+        steps:
+          - task: UseDotNet@2
+            inputs:
+              version: '9.0.x'
+          - script: dotnet restore AegisPay.sln
+            displayName: 'Restore .NET'
+          - script: dotnet build AegisPay.sln --configuration $(buildConfiguration) --no-restore
+            displayName: 'Build .NET'
+          - script: dotnet test AegisPay.sln --configuration $(buildConfiguration) --no-build
+            displayName: 'Test .NET'
+
+      - job: Angular
+        displayName: 'Build Angular 18'
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.x'
+          - script: |
+              cd src/Frontend/aegispay-web
+              npm ci
+              npm run build -- --configuration production
+            displayName: 'Build Angular'
+
+      - job: HelmValidation
+        displayName: 'Validate Helm Charts'
+        steps:
+          - task: HelmInstaller@1
+            inputs:
+              helmVersionToInstall: 'latest'
+          - script: |
+              for chart in infrastructure/helm/*; do
+                helm lint "$chart"
+                helm template "$chart" --namespace $(aksNamespace) > /dev/null
+              done
+            displayName: 'Helm Lint & Template'
+
+  - stage: ContainerBuild
+    displayName: 'Build & Push Container Images to ACR'
+    dependsOn: BuildAndTest
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: DockerBuildPush
+        steps:
+          - task: AzureCLI@2
+            displayName: 'ACR Build & Push'
+            inputs:
+              azureSubscription: 'AegisPay-Azure-SC'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                az acr login --name $(acrName)
+                TAG=$(Build.BuildId)
+                docker build -f src/ApiGateway/AegisPay.API.Gateway/Dockerfile -t $(acrName).azurecr.io/aegispay-gateway:$TAG .
+                docker build -f src/Services/Order/AegisPay.Order.API/Dockerfile -t $(acrName).azurecr.io/order-service:$TAG .
+                docker build -f src/Services/Payment/AegisPay.Payment.API/Dockerfile -t $(acrName).azurecr.io/payment-service:$TAG .
+                docker build -f src/Services/Inventory/AegisPay.Inventory.API/Dockerfile -t $(acrName).azurecr.io/inventory-service:$TAG .
+                docker build -f src/Services/Notification/AegisPay.Notification.API/Dockerfile -t $(acrName).azurecr.io/notification-service:$TAG .
+                docker build -f src/Frontend/aegispay-web/Dockerfile -t $(acrName).azurecr.io/aegispay-web:$TAG .
+                for img in aegispay-gateway order-service payment-service inventory-service notification-service aegispay-web; do
+                  docker push $(acrName).azurecr.io/$img:$TAG
+                done
+
+  - stage: DeployAKS
+    displayName: 'Deploy to AKS via Helm'
+    dependsOn: ContainerBuild
+    jobs:
+      - job: HelmDeploy
+        steps:
+          - task: AzureCLI@2
+            displayName: 'Helm Upgrade to AKS'
+            inputs:
+              azureSubscription: 'AegisPay-Azure-SC'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                az aks get-credentials --resource-group $(aksResourceGroup) --name $(aksClusterName) --overwrite-existing
+                kubectl apply -f infrastructure/kubernetes/namespaces/namespaces.yaml
+                TAG=$(Build.BuildId)
+                for chart in aegispay-gateway order-service payment-service inventory-service notification-service aegispay-web; do
+                  helm upgrade --install $chart infrastructure/helm/$chart \
+                    --namespace $(aksNamespace) \
+                    --set image.repository=$(acrName).azurecr.io/$chart \
+                    --set image.tag=$TAG \
+                    --wait --timeout 5m
+                done

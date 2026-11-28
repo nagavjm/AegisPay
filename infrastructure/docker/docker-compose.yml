@@ -1,0 +1,67 @@
+services:
+  aegispay-gateway:
+    build:
+      context: ../..
+      dockerfile: src/ApiGateway/AegisPay.API.Gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - order-service
+      - payment-service
+      - inventory-service
+      - notification-service
+    networks:
+      - aegispay-net
+
+  order-service:
+    build:
+      context: ../..
+      dockerfile: src/Services/Order/AegisPay.Order.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    networks:
+      - aegispay-net
+
+  payment-service:
+    build:
+      context: ../..
+      dockerfile: src/Services/Payment/AegisPay.Payment.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    networks:
+      - aegispay-net
+
+  inventory-service:
+    build:
+      context: ../..
+      dockerfile: src/Services/Inventory/AegisPay.Inventory.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    networks:
+      - aegispay-net
+
+  notification-service:
+    build:
+      context: ../..
+      dockerfile: src/Services/Notification/AegisPay.Notification.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    networks:
+      - aegispay-net
+
+  aegispay-web:
+    build:
+      context: ../..
+      dockerfile: src/Frontend/aegispay-web/Dockerfile
+    ports:
+      - "4200:8080"
+    depends_on:
+      - aegispay-gateway
+    networks:
+      - aegispay-net
+
+networks:
+  aegispay-net:
+    driver: bridge
