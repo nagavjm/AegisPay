@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\BuildingBlocks\Abstractions\AegisPay.BuildingBlocks.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\Observability\AegisPay.BuildingBlocks.Observability.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 
