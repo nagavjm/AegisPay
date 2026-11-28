@@ -15,21 +15,34 @@ variables:
   aksNamespace: 'aegispay'
 
 stages:
-  - stage: BuildAndTest
-    displayName: 'Build, Test & Helm Lint'
+  - stage: BuildTestAndScan
+    displayName: 'Build, Test, SonarQube & Helm Lint'
     jobs:
       - job: DotNet
-        displayName: 'Build & Test .NET 9'
+        displayName: 'Build, Test & SonarQube (.NET 9)'
         steps:
           - task: UseDotNet@2
             inputs:
               version: '9.0.x'
+          - task: SonarQubePrepare@6
+            condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
+            inputs:
+              SonarQube: 'AegisPay-SonarQube'
+              scannerMode: 'dotnet'
+              projectKey: 'aegispay-platform'
+              projectName: 'AegisPay'
           - script: dotnet restore AegisPay.sln
             displayName: 'Restore .NET'
           - script: dotnet build AegisPay.sln --configuration $(buildConfiguration) --no-restore
             displayName: 'Build .NET'
-          - script: dotnet test AegisPay.sln --configuration $(buildConfiguration) --no-build
-            displayName: 'Test .NET'
+          - script: dotnet test AegisPay.sln --configuration $(buildConfiguration) --no-build --collect:"XPlat Code Coverage"
+            displayName: 'Test .NET with Coverage'
+          - task: SonarQubeAnalyze@6
+            condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
+          - task: SonarQubePublish@6
+            condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
+            inputs:
+              pollingTimeoutSec: '300'
 
       - job: Angular
         displayName: 'Build Angular 18'
@@ -52,19 +65,19 @@ stages:
           - script: |
               for chart in infrastructure/helm/*; do
                 helm lint "$chart"
-                helm template "$chart" --namespace $(aksNamespace) > /dev/null
+                helm template "$chart" --namespace $(aksNamespace) -f "$chart/values-prod.yaml" > /dev/null
               done
-            displayName: 'Helm Lint & Template'
+            displayName: 'Helm Lint & Prod Template'
 
-  - stage: ContainerBuild
-    displayName: 'Build & Push Container Images to ACR'
-    dependsOn: BuildAndTest
+  - stage: ContainerBuildAndScan
+    displayName: 'Build, Trivy Scan & Push Images to ACR'
+    dependsOn: BuildTestAndScan
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     jobs:
-      - job: DockerBuildPush
+      - job: DockerBuildScanPush
         steps:
           - task: AzureCLI@2
-            displayName: 'ACR Build & Push'
+            displayName: 'Build, Trivy Scan & Push to ACR'
             inputs:
               azureSubscription: 'AegisPay-Azure-SC'
               scriptType: 'bash'
@@ -78,18 +91,20 @@ stages:
                 docker build -f src/Services/Inventory/AegisPay.Inventory.API/Dockerfile -t $(acrName).azurecr.io/inventory-service:$TAG .
                 docker build -f src/Services/Notification/AegisPay.Notification.API/Dockerfile -t $(acrName).azurecr.io/notification-service:$TAG .
                 docker build -f src/Frontend/aegispay-web/Dockerfile -t $(acrName).azurecr.io/aegispay-web:$TAG .
+
                 for img in aegispay-gateway order-service payment-service inventory-service notification-service aegispay-web; do
+                  docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --exit-code 1 --severity CRITICAL,HIGH $(acrName).azurecr.io/$img:$TAG
                   docker push $(acrName).azurecr.io/$img:$TAG
                 done
 
   - stage: DeployAKS
-    displayName: 'Deploy to AKS via Helm'
-    dependsOn: ContainerBuild
+    displayName: 'Deploy to AKS via Helm (Atomic)'
+    dependsOn: ContainerBuildAndScan
     jobs:
       - job: HelmDeploy
         steps:
           - task: AzureCLI@2
-            displayName: 'Helm Upgrade to AKS'
+            displayName: 'Helm Atomic Upgrade to AKS'
             inputs:
               azureSubscription: 'AegisPay-Azure-SC'
               scriptType: 'bash'
@@ -101,7 +116,9 @@ stages:
                 for chart in aegispay-gateway order-service payment-service inventory-service notification-service aegispay-web; do
                   helm upgrade --install $chart infrastructure/helm/$chart \
                     --namespace $(aksNamespace) \
+                    -f infrastructure/helm/$chart/values-prod.yaml \
                     --set image.repository=$(acrName).azurecr.io/$chart \
                     --set image.tag=$TAG \
-                    --wait --timeout 5m
+                    --atomic \
+                    --timeout 5m
                 done
