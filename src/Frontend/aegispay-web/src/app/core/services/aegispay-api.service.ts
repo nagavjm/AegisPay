@@ -129,6 +129,19 @@ export class AegisPayApiService {
     });
   }
 
+  updateCartItemQuantity(customerId: string, productId: string, quantity: number): Observable<CartResponse> {
+    return this.http.put<CartResponse>(`${this.baseUrl}/cart/items/${productId}`, {
+      customerId,
+      quantity
+    });
+  }
+
+  removeCartItem(customerId: string, productId: string): Observable<CartResponse> {
+    return this.http.delete<CartResponse>(`${this.baseUrl}/cart/items/${productId}`, {
+      params: new HttpParams().set('customerId', customerId)
+    });
+  }
+
   createOrder(payload: CreateOrderRequest): Observable<OrderResponse> {
     return this.http.post<OrderResponse>(`${this.baseUrl}/orders`, payload);
   }

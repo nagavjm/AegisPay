@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/products/product-details.component').then(m => m.ProductDetailsComponent)
   },
   {
+    path: 'cart',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/cart/cart.component').then(m => m.CartComponent)
+  },
+  {
     path: 'orders',
     canActivate: [authGuard],
     loadComponent: () => import('./features/orders/orders.component').then(m => m.OrdersComponent)
