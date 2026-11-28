@@ -17,6 +17,18 @@ services:
     networks:
       - aegispay-net
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - aegispay-net
+
   aegispay-gateway:
     build:
       context: ../..
@@ -42,8 +54,11 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ConnectionStrings__ProductDb=Server=sqlserver,1433;Database=AegisPay.ProductDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-AegisPay_Dev123!};TrustServerCertificate=True;
+      - ConnectionStrings__Redis=redis:6379
     depends_on:
       sqlserver:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - aegispay-net

@@ -15,10 +15,27 @@ public static class DependencyInjection
     {
         services.AddSingleton(TimeProvider.System);
 
+        var redisConnection = configuration.GetConnectionString("Redis");
+        if (!string.IsNullOrWhiteSpace(redisConnection))
+        {
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = redisConnection;
+                options.InstanceName = "aegispay:";
+            });
+        }
+        else
+        {
+            services.AddDistributedMemoryCache();
+        }
+
+        services.AddScoped<ProductCacheInvalidationInterceptor>();
+
         var connectionString = configuration.GetConnectionString("ProductDb");
 
-        services.AddDbContext<ProductDbContext>(options =>
+        services.AddDbContext<ProductDbContext>((sp, options) =>
         {
+            var invalidator = sp.GetRequiredService<ProductCacheInvalidationInterceptor>();
             options.UseSqlServer(connectionString, sqlOptions =>
             {
                 sqlOptions.EnableRetryOnFailure(
@@ -26,10 +43,12 @@ public static class DependencyInjection
                     maxRetryDelay: TimeSpan.FromSeconds(5),
                     errorNumbersToAdd: null);
             });
+            options.AddInterceptors(invalidator);
         });
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ProductDbContext>());
-        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<ProductRepository>();
+        services.AddScoped<IProductRepository, CachedProductRepository>();
 
         return services;
     }
