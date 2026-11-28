@@ -1,11 +1,32 @@
-<main class="shell">
-  <section class="card">
-    <span class="badge">v0.1.0-foundation</span>
-    <h1>{{ title }}</h1>
-    <p class="subtitle">{{ subtitle }}</p>
-    <p class="status">
-      Frontend foundation is running inside AKS / Docker. Business modules will be enabled in upcoming phases.
-    </p>
-  </section>
-</main>
-<router-outlet />
+<div class="layout">
+  <header class="topbar">
+    <div class="brand">
+      <strong>{{ title }}</strong>
+      <span class="tag">AKS Microservices</span>
+    </div>
+
+    <nav class="nav">
+      @if (auth.isAuthenticated()) {
+        <a routerLink="/orders">Orders</a>
+        <a routerLink="/payments">Payments</a>
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin">Admin</a>
+        }
+        <button type="button" (click)="auth.logout()">Logout ({{ auth.session()?.role }})</button>
+      } @else {
+        <button type="button" (click)="auth.loginDemo('Customer')">Sign In (Customer)</button>
+        <button type="button" (click)="auth.loginDemo('Admin')">Sign In (Admin)</button>
+      }
+    </nav>
+  </header>
+
+  <main class="content">
+    @if (!auth.isAuthenticated()) {
+      <section class="panel">
+        <h1>AegisPay Enterprise Platform</h1>
+        <p>Sign in as Customer or Admin to test Orders, Idempotent Payments, and Admin routes through Ocelot API Gateway.</p>
+      </section>
+    }
+    <router-outlet />
+  </main>
+</div>
