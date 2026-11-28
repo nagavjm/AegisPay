@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="MediatR" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Abstractions\AegisPay.BuildingBlocks.Abstractions.csproj" />
+    <ProjectReference Include="..\AegisPay.Product.Domain\AegisPay.Product.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

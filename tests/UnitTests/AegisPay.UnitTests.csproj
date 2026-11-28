@@ -29,6 +29,9 @@
     <ProjectReference Include="..\..\src\Services\Notification\AegisPay.Notification.Application\AegisPay.Notification.Application.csproj" />
     <ProjectReference Include="..\..\src\Services\Notification\AegisPay.Notification.Domain\AegisPay.Notification.Domain.csproj" />
     <ProjectReference Include="..\..\src\Services\Notification\AegisPay.Notification.Infrastructure\AegisPay.Notification.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Services\Product\AegisPay.Product.Application\AegisPay.Product.Application.csproj" />
+    <ProjectReference Include="..\..\src\Services\Product\AegisPay.Product.Domain\AegisPay.Product.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Services\Product\AegisPay.Product.Infrastructure\AegisPay.Product.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
