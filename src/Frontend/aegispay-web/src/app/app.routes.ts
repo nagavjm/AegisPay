@@ -3,18 +3,11 @@ import { adminGuard, authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
-    path: '',
-    pathMatch: 'full',
-    redirectTo: 'products'
-  },
-  {
     path: 'products',
-    canActivate: [authGuard],
     loadComponent: () => import('./features/products/product-listing.component').then(m => m.ProductListingComponent)
   },
   {
     path: 'products/:id',
-    canActivate: [authGuard],
     loadComponent: () => import('./features/products/product-details.component').then(m => m.ProductDetailsComponent)
   },
   {
