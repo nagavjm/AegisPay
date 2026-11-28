@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
     <ProjectReference Include="..\AegisPay.Notification.Application\AegisPay.Notification.Application.csproj" />
@@ -11,6 +11,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>2500fa25-e373-44da-a4c8-e2901eb88efb</UserSecretsId>
   </PropertyGroup>
 
 </Project>

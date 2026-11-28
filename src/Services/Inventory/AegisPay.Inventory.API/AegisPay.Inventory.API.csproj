@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
     <ProjectReference Include="..\AegisPay.Inventory.Application\AegisPay.Inventory.Application.csproj" />
@@ -11,6 +11,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>cc51e810-60d9-45db-932e-6a311a709d45</UserSecretsId>
   </PropertyGroup>
 
 </Project>

@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Azure.Messaging.ServiceBus" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
   </ItemGroup>
 
@@ -11,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\Abstractions\AegisPay.BuildingBlocks.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Contracts\AegisPay.BuildingBlocks.Contracts.csproj" />
     <ProjectReference Include="..\AegisPay.Notification.Application\AegisPay.Notification.Application.csproj" />
   </ItemGroup>
 

@@ -8,6 +8,8 @@ public sealed class PaymentDbContext(DbContextOptions<PaymentDbContext> options)
     : DbContext(options), IUnitOfWork
 {
     public DbSet<PaymentTransaction> Payments => Set<PaymentTransaction>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

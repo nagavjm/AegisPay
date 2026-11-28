@@ -2,6 +2,7 @@ using AegisPay.BuildingBlocks.Abstractions;
 using AegisPay.Inventory.Domain;
 using AegisPay.Inventory.Infrastructure.Messaging;
 using AegisPay.Inventory.Infrastructure.Persistence;
+using Azure.Messaging.ServiceBus;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +33,14 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<InventoryDbContext>());
         services.AddScoped<IInventoryRepository, InventoryRepository>();
         services.AddScoped<InventoryInboxProcessor>();
+
+        var sbConnectionString = configuration["ServiceBus:ConnectionString"];
+        if (!string.IsNullOrWhiteSpace(sbConnectionString))
+        {
+            services.AddSingleton(_ => new ServiceBusClient(sbConnectionString));
+            services.AddHostedService<InventoryOrderEventsConsumer>();
+            services.AddHostedService<InventoryPaymentEventsConsumer>();
+        }
 
         return services;
     }

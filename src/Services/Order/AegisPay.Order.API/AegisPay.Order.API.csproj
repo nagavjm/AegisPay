@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
     <ProjectReference Include="..\AegisPay.Order.Application\AegisPay.Order.Application.csproj" />
@@ -11,6 +11,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>7b466f17-6e95-46ad-8f40-4c709c506937</UserSecretsId>
   </PropertyGroup>
 
 </Project>

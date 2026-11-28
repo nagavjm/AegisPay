@@ -71,6 +71,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ConnectionStrings__CartDb=Server=sqlserver,1433;Database=AegisPay.CartDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-AegisPay_Dev123!};TrustServerCertificate=True;
       - Services__ProductApiUrl=http://product-service:8080
+      - KeyVault__VaultUri=
+      - ServiceBus__ConnectionString=${SERVICEBUS_CONNECTION_STRING:-}
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -86,6 +88,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ConnectionStrings__OrderDb=Server=sqlserver,1433;Database=AegisPay.OrderDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-AegisPay_Dev123!};TrustServerCertificate=True;
+      - KeyVault__VaultUri=
+      - ServiceBus__ConnectionString=${SERVICEBUS_CONNECTION_STRING:-}
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -99,6 +103,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ConnectionStrings__PaymentDb=Server=sqlserver,1433;Database=AegisPay.PaymentDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-AegisPay_Dev123!};TrustServerCertificate=True;
+      - KeyVault__VaultUri=
+      - ServiceBus__ConnectionString=${SERVICEBUS_CONNECTION_STRING:-}
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -112,6 +118,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ConnectionStrings__InventoryDb=Server=sqlserver,1433;Database=AegisPay.InventoryDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-AegisPay_Dev123!};TrustServerCertificate=True;
+      - KeyVault__VaultUri=
+      - ServiceBus__ConnectionString=${SERVICEBUS_CONNECTION_STRING:-}
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -125,6 +133,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ConnectionStrings__NotificationDb=Server=sqlserver,1433;Database=AegisPay.NotificationDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-AegisPay_Dev123!};TrustServerCertificate=True;
+      - KeyVault__VaultUri=
+      - ServiceBus__ConnectionString=${SERVICEBUS_CONNECTION_STRING:-}
     depends_on:
       sqlserver:
         condition: service_healthy

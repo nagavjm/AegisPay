@@ -48,6 +48,9 @@ public static class DependencyInjection
         {
             services.AddSingleton(_ => new ServiceBusClient(sbConnectionString));
             services.AddSingleton<IEventBusPublisher, ServiceBusEventBusPublisher>();
+            services.AddScoped<OrderSagaInboxProcessor>();
+            services.AddHostedService<OrderInventoryEventsConsumer>();
+            services.AddHostedService<OrderPaymentEventsConsumer>();
         }
         else
         {

@@ -1,8 +1,10 @@
 using AegisPay.BuildingBlocks.Abstractions;
 using AegisPay.Notification.Application.Abstractions;
 using AegisPay.Notification.Domain;
+using AegisPay.Notification.Infrastructure.Messaging;
 using AegisPay.Notification.Infrastructure.Persistence;
 using AegisPay.Notification.Infrastructure.Workers;
+using Azure.Messaging.ServiceBus;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,7 +36,15 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<NotificationDbContext>());
         services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<NotificationInboxProcessor>();
         services.AddHostedService<NotificationDispatcherWorker>();
+
+        var sbConnectionString = configuration["ServiceBus:ConnectionString"];
+        if (!string.IsNullOrWhiteSpace(sbConnectionString))
+        {
+            services.AddSingleton(_ => new ServiceBusClient(sbConnectionString));
+            services.AddHostedService<NotificationServiceBusConsumer>();
+        }
 
         return services;
     }
