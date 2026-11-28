@@ -7,11 +7,6 @@ public static class InventoryDbSeeder
 {
     public static async Task SeedAsync(InventoryDbContext dbContext, CancellationToken cancellationToken = default)
     {
-        if (await dbContext.ProductStocks.AnyAsync(cancellationToken))
-        {
-            return;
-        }
-
         var seedStocks = new[]
         {
             ProductStock.CreateForProduct(
@@ -34,7 +29,17 @@ public static class InventoryDbSeeder
                 "AEGIS-SEC-006", "AegisKey FIDO2 Hardware Token", 59.00m, 9)
         };
 
-        await dbContext.ProductStocks.AddRangeAsync(seedStocks, cancellationToken);
+        var existingIds = await dbContext.ProductStocks
+            .Select(p => p.Id)
+            .ToListAsync(cancellationToken);
+
+        var missing = seedStocks.Where(s => !existingIds.Contains(s.Id)).ToList();
+        if (missing.Count == 0)
+        {
+            return;
+        }
+
+        await dbContext.ProductStocks.AddRangeAsync(missing, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 }
