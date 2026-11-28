@@ -13,6 +13,8 @@ public static class ObservabilityExtensions
 
     public static IServiceCollection AddAegisPayObservability(this IServiceCollection services, string serviceName)
     {
+        services.AddProblemDetails();
+        services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddHealthChecks()
             .AddCheck("self", () => HealthCheckResult.Healthy($"{serviceName} is live"), tags: ["live"]);
 

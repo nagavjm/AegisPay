@@ -6,9 +6,16 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BuildingBlocks\Abstractions\AegisPay.BuildingBlocks.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\Observability\AegisPay.BuildingBlocks.Observability.csproj" />
+    <ProjectReference Include="..\..\src\Services\Order\AegisPay.Order.Infrastructure\AegisPay.Order.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
