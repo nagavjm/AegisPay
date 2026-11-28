@@ -10,6 +10,8 @@ public sealed class OrderDbContext(DbContextOptions<OrderDbContext> options)
     : DbContext(options), IUnitOfWork
 {
     public DbSet<Domain.Order> Orders => Set<Domain.Order>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
