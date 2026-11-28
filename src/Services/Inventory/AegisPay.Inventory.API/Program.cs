@@ -19,6 +19,7 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AegisPay.Inventory.Infrastructure.Persistence.InventoryDbContext>();
     await db.Database.EnsureCreatedAsync();
+    await AegisPay.Inventory.Infrastructure.Persistence.InventoryDbSeeder.SeedAsync(db);
 }
 
 app.UseAegisPayCorrelationId();
