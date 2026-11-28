@@ -13,6 +13,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Services\Order\AegisPay.Order.Domain\AegisPay.Order.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Services\Product\AegisPay.Product.Domain\AegisPay.Product.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Services\Cart\AegisPay.Cart.Domain\AegisPay.Cart.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

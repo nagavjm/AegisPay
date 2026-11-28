@@ -207,4 +207,63 @@ public sealed class CheckoutTests
         Assert.Equal(PaymentStatus.Succeeded.ToString(), reconciled.Status);
         Assert.Equal("REC-1234", reconciled.ProviderReference);
     }
+
+    [Fact]
+    public async Task ValidateCheckout_ExpiredCartAndInsufficientStock_ShouldReturnInvalidWithErrors()
+    {
+        var customerId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+
+        var cartClient = new StubCartClient(new CartSnapshot(
+            Guid.NewGuid(), customerId, "Active", "USD", 0m, DateTime.UtcNow.AddMinutes(-5),
+            [new CartItemSnapshot(productId, "Laptop", 100m, "USD", 5)]));
+        var productClient = new StubProductClient([new ProductSnapshot(productId, "Laptop", 1499m, "USD", true, true)]);
+        var inventoryClient = new StubInventoryClient(availableStock: 2);
+
+        var handler = new ValidateCheckoutCommandHandler(
+            cartClient, productClient, inventoryClient, TimeProvider.System);
+
+        var result = await handler.Handle(new ValidateCheckoutCommand(customerId), CancellationToken.None);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.ValidationErrors, e => e.Contains("expired", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(result.ValidationErrors, e => e.Contains("Insufficient stock", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(7495m, result.FinalAmount);
+    }
+
+    [Fact]
+    public async Task RetryCheckoutPayment_AfterFailure_ShouldConfirmOrderAndClearCart()
+    {
+        await using var db = CreateOrderDb();
+        var repo = new OrderRepository(db);
+        var customerId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+
+        var order = Order.Domain.Order.CreatePendingPayment(
+            customerId,
+            "USD",
+            [(productId, "Token", 59m, 1)],
+            "idem-orig-1",
+            "Chennai",
+            DateTime.UtcNow);
+        order.MarkFailed("Initial card decline");
+        await repo.AddAsync(order);
+        await db.SaveChangesAsync();
+
+        var cartClient = new StubCartClient(null);
+        var inventoryClient = new StubInventoryClient(availableStock: 5, reserveSucceeds: true);
+        var paymentClient = new StubPaymentClient("Succeeded", "SIM-RETRY-1");
+
+        var handler = new RetryCheckoutPaymentCommandHandler(
+            repo, db, cartClient, inventoryClient, paymentClient);
+
+        var result = await handler.Handle(
+            new RetryCheckoutPaymentCommand(order.Id, customerId, "idem-retry-1"),
+            CancellationToken.None);
+
+        Assert.Equal("Confirmed", result.OrderStatus);
+        Assert.Equal("SIM-RETRY-1", result.ProviderReference);
+        Assert.True(inventoryClient.ReservedCalled);
+        Assert.True(cartClient.Cleared);
+    }
 }

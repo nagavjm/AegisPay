@@ -90,6 +90,15 @@ public sealed class Order : AuditableAggregateRoot
         Status = OrderStatus.Paid;
     }
 
+    public void ReopenForPaymentRetry()
+    {
+        if (Status != OrderStatus.Failed)
+            throw new DomainException("ORDER_INVALID_STATE", $"Cannot reopen order for payment retry from {Status}.");
+
+        Status = OrderStatus.PendingPayment;
+        FailureReason = null;
+    }
+
     public void MarkConfirmed(DateTime? utcNow = null)
     {
         if (Status is not (OrderStatus.PendingPayment or OrderStatus.InventoryReserved or OrderStatus.Pending))

@@ -59,6 +59,8 @@ public sealed class RetryCheckoutPaymentCommandHandler(
                     throw new DomainException("INVENTORY_UNAVAILABLE", $"Insufficient stock to retry '{item.ProductName}'.");
                 }
             }
+
+            order.ReopenForPaymentRetry();
         }
 
         var payment = await paymentClient.ProcessPaymentAsync(
