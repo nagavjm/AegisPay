@@ -48,21 +48,29 @@ public sealed class ProcessPaymentCommandHandler(
 
         await paymentRepository.AddAsync(payment, cancellationToken);
 
-        var gatewayResult = await gatewayClient.ChargeAsync(
-            request.OrderId,
-            request.Amount,
-            request.Currency,
-            request.IdempotencyKey,
-            cancellationToken);
-
         var utcNow = timeProvider.GetUtcNow().UtcDateTime;
-        if (gatewayResult.Succeeded && !string.IsNullOrWhiteSpace(gatewayResult.ProviderReference))
+        try
         {
-            payment.MarkSucceeded(gatewayResult.ProviderReference, utcNow);
+            var gatewayResult = await gatewayClient.ChargeAsync(
+                request.OrderId,
+                request.Amount,
+                request.Currency,
+                request.IdempotencyKey,
+                cancellationToken);
+
+            if (gatewayResult.Succeeded && !string.IsNullOrWhiteSpace(gatewayResult.ProviderReference))
+            {
+                payment.MarkSucceeded(gatewayResult.ProviderReference, utcNow);
+            }
+            else
+            {
+                payment.MarkFailed(gatewayResult.FailureReason ?? "Gateway charge failed.", utcNow);
+            }
         }
-        else
+        catch (Exception ex) when (ex is OperationCanceledException or TimeoutException)
         {
-            payment.MarkFailed(gatewayResult.FailureReason ?? "Gateway charge failed.", utcNow);
+            // Never assume a timeout means failure; mark for reconciliation before any retry.
+            payment.MarkPendingReconciliation("Payment provider timed out; reconciliation required.");
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

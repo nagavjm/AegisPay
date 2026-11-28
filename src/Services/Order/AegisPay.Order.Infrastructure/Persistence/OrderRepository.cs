@@ -24,4 +24,11 @@ internal sealed class OrderRepository(OrderDbContext dbContext) : IOrderReposito
             .Include(o => o.Items)
             .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
     }
+
+    public Task<Domain.Order?> GetByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken = default)
+    {
+        return dbContext.Orders
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.IdempotencyKey == idempotencyKey, cancellationToken);
+    }
 }

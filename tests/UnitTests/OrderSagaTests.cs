@@ -23,6 +23,9 @@ public sealed class OrderSagaTests
 
         public Task<Order.Domain.Order?> GetByIdReadOnlyAsync(Guid id, CancellationToken cancellationToken = default) =>
             db.Orders.AsNoTracking().Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
+
+        public Task<Order.Domain.Order?> GetByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken = default) =>
+            db.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.IdempotencyKey == idempotencyKey, cancellationToken);
     }
 
     private static ServiceProvider BuildProvider()

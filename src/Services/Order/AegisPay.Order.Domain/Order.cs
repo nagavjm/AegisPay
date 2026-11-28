@@ -40,6 +40,8 @@ public sealed class Order : AuditableAggregateRoot
     public string Currency { get; private set; } = string.Empty;
     public decimal TotalAmount { get; private set; }
     public string? FailureReason { get; private set; }
+    public string? IdempotencyKey { get; private set; }
+    public string? DeliveryAddress { get; private set; }
     public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
 
     public static Order Create(
@@ -52,6 +54,24 @@ public sealed class Order : AuditableAggregateRoot
             new OrderItem(Guid.NewGuid(), i.ProductId, i.ProductName, i.UnitPrice, i.Quantity));
 
         return new Order(Guid.NewGuid(), customerId, currency, orderItems, utcNow);
+    }
+
+    public static Order CreatePendingPayment(
+        Guid customerId,
+        string currency,
+        IEnumerable<(Guid ProductId, string ProductName, decimal UnitPrice, int Quantity)> items,
+        string idempotencyKey,
+        string deliveryAddress,
+        DateTime utcNow)
+    {
+        if (string.IsNullOrWhiteSpace(idempotencyKey))
+            throw new DomainException("ORDER_IDEMPOTENCY_KEY_REQUIRED", "IdempotencyKey is required.");
+
+        var order = Create(customerId, currency, items, utcNow);
+        order.Status = OrderStatus.PendingPayment;
+        order.IdempotencyKey = idempotencyKey.Trim();
+        order.DeliveryAddress = string.IsNullOrWhiteSpace(deliveryAddress) ? null : deliveryAddress.Trim();
+        return order;
     }
 
     public void MarkInventoryReserved()
@@ -70,9 +90,17 @@ public sealed class Order : AuditableAggregateRoot
         Status = OrderStatus.Paid;
     }
 
+    public void MarkConfirmed()
+    {
+        if (Status is not (OrderStatus.PendingPayment or OrderStatus.InventoryReserved or OrderStatus.Pending))
+            throw new DomainException("ORDER_INVALID_STATE", $"Cannot confirm order when status is {Status}.");
+
+        Status = OrderStatus.Confirmed;
+    }
+
     public Result Cancel(string reason, DateTime utcNow)
     {
-        if (Status is OrderStatus.Paid or OrderStatus.Cancelled or OrderStatus.Failed)
+        if (Status is OrderStatus.Paid or OrderStatus.Confirmed or OrderStatus.Cancelled or OrderStatus.Failed)
         {
             return Result.Failure(new Error(
                 "ORDER_CANNOT_CANCEL",
@@ -92,8 +120,8 @@ public sealed class Order : AuditableAggregateRoot
 
     public void MarkFailed(string reason)
     {
-        if (Status == OrderStatus.Paid)
-            throw new DomainException("ORDER_INVALID_STATE", "Paid order cannot be marked as failed.");
+        if (Status is OrderStatus.Paid or OrderStatus.Confirmed)
+            throw new DomainException("ORDER_INVALID_STATE", "Confirmed/Paid order cannot be marked as failed.");
 
         Status = OrderStatus.Failed;
         FailureReason = string.IsNullOrWhiteSpace(reason) ? "Order processing failed." : reason.Trim();

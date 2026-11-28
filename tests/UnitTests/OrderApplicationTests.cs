@@ -26,6 +26,9 @@ public sealed class OrderApplicationTests
 
         public Task<Order.Domain.Order?> GetByIdReadOnlyAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(_store.GetValueOrDefault(id));
+
+        public Task<Order.Domain.Order?> GetByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken = default) =>
+            Task.FromResult(_store.Values.FirstOrDefault(o => o.IdempotencyKey == idempotencyKey));
     }
 
     private sealed class FakeUnitOfWork : IUnitOfWork

@@ -1,6 +1,8 @@
 using AegisPay.BuildingBlocks.Abstractions;
 using AegisPay.BuildingBlocks.Contracts;
+using AegisPay.Order.Application.Abstractions;
 using AegisPay.Order.Domain;
+using AegisPay.Order.Infrastructure.Clients;
 using AegisPay.Order.Infrastructure.Messaging;
 using AegisPay.Order.Infrastructure.Persistence;
 using Azure.Messaging.ServiceBus;
@@ -53,6 +55,19 @@ public static class DependencyInjection
         }
 
         services.AddHostedService<OutboxPublisherWorker>();
+
+        services.AddHttpClient<ICartServiceClient, HttpCartServiceClient>(c =>
+            c.BaseAddress = new Uri(configuration["Services:CartApiUrl"] ?? "http://cart-service:8080"))
+            .AddStandardResilienceHandler();
+        services.AddHttpClient<IProductCatalogClient, HttpProductCatalogClient>(c =>
+            c.BaseAddress = new Uri(configuration["Services:ProductApiUrl"] ?? "http://product-service:8080"))
+            .AddStandardResilienceHandler();
+        services.AddHttpClient<IInventoryServiceClient, HttpInventoryServiceClient>(c =>
+            c.BaseAddress = new Uri(configuration["Services:InventoryApiUrl"] ?? "http://inventory-service:8080"))
+            .AddStandardResilienceHandler();
+        services.AddHttpClient<IPaymentServiceClient, HttpPaymentServiceClient>(c =>
+            c.BaseAddress = new Uri(configuration["Services:PaymentApiUrl"] ?? "http://payment-service:8080"))
+            .AddStandardResilienceHandler();
 
         return services;
     }

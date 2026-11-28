@@ -49,6 +49,10 @@ public sealed class PaymentApplicationTests
         public Task<GatewayChargeResult> RefundAsync(
             string providerReference, decimal amount, string currency, CancellationToken cancellationToken = default) =>
             Task.FromResult(new GatewayChargeResult(true, $"REF-{providerReference}", null));
+
+        public Task<GatewayChargeResult> GetTransactionStatusAsync(
+            Guid orderId, string idempotencyKey, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new GatewayChargeResult(true, "SIM-REC-001", null));
     }
 
     private static (ServiceProvider Provider, StubGatewayClient Gateway) BuildProvider()

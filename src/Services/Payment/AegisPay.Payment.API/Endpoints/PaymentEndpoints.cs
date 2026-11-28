@@ -1,5 +1,6 @@
 using AegisPay.Payment.Application.Payments.GetPaymentById;
 using AegisPay.Payment.Application.Payments.ProcessPayment;
+using AegisPay.Payment.Application.Payments.ReconcilePayment;
 using AegisPay.Payment.Application.Payments.RefundPayment;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -44,6 +45,12 @@ public static class PaymentEndpoints
         group.MapGet("/{id:guid}", async (Guid id, ISender sender, CancellationToken ct) =>
         {
             var payment = await sender.Send(new GetPaymentByIdQuery(id), ct);
+            return Results.Ok(payment);
+        });
+
+        group.MapPost("/{id:guid}/reconcile", async (Guid id, ISender sender, CancellationToken ct) =>
+        {
+            var payment = await sender.Send(new ReconcilePaymentCommand(id), ct);
             return Results.Ok(payment);
         });
 

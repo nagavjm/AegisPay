@@ -54,25 +54,35 @@ public sealed class PaymentTransaction : AuditableAggregateRoot
 
     public void MarkSucceeded(string providerReference, DateTime utcNow)
     {
-        if (Status != PaymentStatus.Pending)
+        if (Status is not (PaymentStatus.Pending or PaymentStatus.UnknownPendingReconciliation))
             throw new DomainException("PAYMENT_INVALID_STATE", $"Cannot mark payment succeeded from {Status}.");
         if (string.IsNullOrWhiteSpace(providerReference))
             throw new DomainException("PAYMENT_PROVIDER_REF_REQUIRED", "Provider reference is required.");
 
         Status = PaymentStatus.Succeeded;
         ProviderReference = providerReference.Trim();
+        FailureReason = null;
         RaiseDomainEvent(new PaymentSucceededDomainEvent(
             Guid.NewGuid(), utcNow, Id, OrderId, Amount, Currency, ProviderReference));
     }
 
     public void MarkFailed(string reason, DateTime utcNow)
     {
-        if (Status != PaymentStatus.Pending)
+        if (Status is not (PaymentStatus.Pending or PaymentStatus.UnknownPendingReconciliation))
             throw new DomainException("PAYMENT_INVALID_STATE", $"Cannot mark payment failed from {Status}.");
 
         Status = PaymentStatus.Failed;
         FailureReason = string.IsNullOrWhiteSpace(reason) ? "Payment declined." : reason.Trim();
         RaiseDomainEvent(new PaymentFailedDomainEvent(Guid.NewGuid(), utcNow, Id, OrderId, FailureReason));
+    }
+
+    public void MarkPendingReconciliation(string reason)
+    {
+        if (Status != PaymentStatus.Pending)
+            throw new DomainException("PAYMENT_INVALID_STATE", $"Cannot mark payment pending reconciliation from {Status}.");
+
+        Status = PaymentStatus.UnknownPendingReconciliation;
+        FailureReason = string.IsNullOrWhiteSpace(reason) ? "Provider timeout; pending status reconciliation." : reason.Trim();
     }
 
     public Result Refund(string reason, DateTime utcNow)

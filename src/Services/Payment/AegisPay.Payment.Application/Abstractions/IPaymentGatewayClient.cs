@@ -16,4 +16,9 @@ public interface IPaymentGatewayClient
         decimal amount,
         string currency,
         CancellationToken cancellationToken = default);
+
+    Task<GatewayChargeResult> GetTransactionStatusAsync(
+        Guid orderId,
+        string idempotencyKey,
+        CancellationToken cancellationToken = default);
 }

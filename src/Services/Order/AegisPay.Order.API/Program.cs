@@ -27,6 +27,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapAegisPayHealthChecks();
 app.MapOrderEndpoints();
+app.MapCheckoutEndpoints();
 app.MapGet("/", () => Results.Ok(new { service = "AegisPay.Order.API", status = "Running" }));
 
 app.Run();

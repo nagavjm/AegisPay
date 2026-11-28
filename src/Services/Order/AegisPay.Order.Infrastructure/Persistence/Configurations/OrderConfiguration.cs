@@ -18,6 +18,9 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Domain.Order
         builder.Property(o => o.Currency).HasMaxLength(3).IsRequired();
         builder.Property(o => o.TotalAmount).HasPrecision(18, 2).IsRequired();
         builder.Property(o => o.FailureReason).HasMaxLength(500);
+        builder.Property(o => o.IdempotencyKey).HasMaxLength(128);
+        builder.HasIndex(o => o.IdempotencyKey).IsUnique();
+        builder.Property(o => o.DeliveryAddress).HasMaxLength(500);
 
         builder.HasMany(o => o.Items)
             .WithOne()

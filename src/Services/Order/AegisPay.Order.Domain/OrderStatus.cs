@@ -6,5 +6,7 @@ public enum OrderStatus
     InventoryReserved = 1,
     Paid = 2,
     Cancelled = 3,
-    Failed = 4
+    Failed = 4,
+    PendingPayment = 5,
+    Confirmed = 6
 }

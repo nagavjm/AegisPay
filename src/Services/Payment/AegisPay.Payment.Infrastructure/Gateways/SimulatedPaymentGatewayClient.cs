@@ -43,4 +43,14 @@ internal sealed class SimulatedPaymentGatewayClient : IPaymentGatewayClient
 
         return new GatewayChargeResult(true, $"REF-{providerReference}", null);
     }
+
+    public async Task<GatewayChargeResult> GetTransactionStatusAsync(
+        Guid orderId,
+        string idempotencyKey,
+        CancellationToken cancellationToken = default)
+    {
+        await Task.Delay(TimeSpan.FromMilliseconds(15), cancellationToken);
+        var providerRef = $"REC-{idempotencyKey.GetHashCode():X8}";
+        return new GatewayChargeResult(true, providerRef, null);
+    }
 }
