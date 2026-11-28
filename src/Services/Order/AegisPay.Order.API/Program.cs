@@ -14,6 +14,13 @@ builder.Services.AddOrderInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AegisPay.Order.Infrastructure.Persistence.OrderDbContext>();
+    await db.Database.EnsureCreatedAsync();
+}
+
 app.UseAegisPayCorrelationId();
 app.UseExceptionHandler();
 app.UseAuthentication();

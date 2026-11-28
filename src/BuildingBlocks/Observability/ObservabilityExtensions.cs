@@ -36,7 +36,7 @@ public static class ObservabilityExtensions
                 var otlpEndpoint = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT");
                 if (!string.IsNullOrWhiteSpace(otlpEndpoint))
                 {
-                    tracing.AddOtlpExporter();
+                    tracing.AddConsoleExporter();
                 }
             })
             .WithMetrics(metrics =>
@@ -48,7 +48,7 @@ public static class ObservabilityExtensions
                 var otlpEndpoint = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT");
                 if (!string.IsNullOrWhiteSpace(otlpEndpoint))
                 {
-                    metrics.AddOtlpExporter();
+                    metrics.AddConsoleExporter();
                 }
             });
 

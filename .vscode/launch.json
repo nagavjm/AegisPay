@@ -1,0 +1,103 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API Gateway (AegisPay.API.Gateway)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/ApiGateway/AegisPay.API.Gateway/bin/Debug/net9.0/AegisPay.API.Gateway.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/ApiGateway/AegisPay.API.Gateway",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7218;http://localhost:5194"
+      }
+    },
+    {
+      "name": "Order Service (AegisPay.Order.API)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/Services/Order/AegisPay.Order.API/bin/Debug/net9.0/AegisPay.Order.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Services/Order/AegisPay.Order.API",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7256;http://localhost:5233"
+      }
+    },
+    {
+      "name": "Payment Service (AegisPay.Payment.API)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/Services/Payment/AegisPay.Payment.API/bin/Debug/net9.0/AegisPay.Payment.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Services/Payment/AegisPay.Payment.API",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7178;http://localhost:5064"
+      }
+    },
+    {
+      "name": "Inventory Service (AegisPay.Inventory.API)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/Services/Inventory/AegisPay.Inventory.API/bin/Debug/net9.0/AegisPay.Inventory.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Services/Inventory/AegisPay.Inventory.API",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7298;http://localhost:5222"
+      }
+    },
+    {
+      "name": "Notification Service (AegisPay.Notification.API)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/Services/Notification/AegisPay.Notification.API/bin/Debug/net9.0/AegisPay.Notification.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Services/Notification/AegisPay.Notification.API",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7199;http://localhost:5200"
+      }
+    },
+    {
+      "name": "Frontend UI (aegispay-web)",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "ui: start",
+      "url": "http://localhost:4200/",
+      "webRoot": "${workspaceFolder}/src/Frontend/aegispay-web"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Run All (Backend + UI)",
+      "configurations": [
+        "API Gateway (AegisPay.API.Gateway)",
+        "Order Service (AegisPay.Order.API)",
+        "Payment Service (AegisPay.Payment.API)",
+        "Inventory Service (AegisPay.Inventory.API)",
+        "Notification Service (AegisPay.Notification.API)",
+        "Frontend UI (aegispay-web)"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "Run Backend Services Only",
+      "configurations": [
+        "API Gateway (AegisPay.API.Gateway)",
+        "Order Service (AegisPay.Order.API)",
+        "Payment Service (AegisPay.Payment.API)",
+        "Inventory Service (AegisPay.Inventory.API)",
+        "Notification Service (AegisPay.Notification.API)"
+      ],
+      "stopAll": true
+    }
+  ]
+}
