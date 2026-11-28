@@ -9,6 +9,8 @@ public sealed class CartDbContext(DbContextOptions<CartDbContext> options)
 {
     public DbSet<Domain.Cart> Carts => Set<Domain.Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

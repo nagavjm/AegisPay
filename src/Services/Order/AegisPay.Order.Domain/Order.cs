@@ -90,12 +90,19 @@ public sealed class Order : AuditableAggregateRoot
         Status = OrderStatus.Paid;
     }
 
-    public void MarkConfirmed()
+    public void MarkConfirmed(DateTime? utcNow = null)
     {
         if (Status is not (OrderStatus.PendingPayment or OrderStatus.InventoryReserved or OrderStatus.Pending))
             throw new DomainException("ORDER_INVALID_STATE", $"Cannot confirm order when status is {Status}.");
 
         Status = OrderStatus.Confirmed;
+        RaiseDomainEvent(new OrderConfirmedDomainEvent(
+            Guid.NewGuid(),
+            utcNow ?? DateTime.UtcNow,
+            Id,
+            CustomerId,
+            TotalAmount,
+            Currency));
     }
 
     public Result Cancel(string reason, DateTime utcNow)

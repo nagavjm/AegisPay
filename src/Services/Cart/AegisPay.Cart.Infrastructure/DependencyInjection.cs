@@ -2,6 +2,7 @@ using AegisPay.BuildingBlocks.Abstractions;
 using AegisPay.Cart.Application.Abstractions;
 using AegisPay.Cart.Domain;
 using AegisPay.Cart.Infrastructure.Clients;
+using AegisPay.Cart.Infrastructure.Messaging;
 using AegisPay.Cart.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -32,6 +33,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<CartDbContext>());
         services.AddScoped<ICartRepository, CartRepository>();
+        services.AddScoped<CartInboxProcessor>();
 
         var productApiUrl = configuration["Services:ProductApiUrl"] ?? "http://product-service:8080";
         services.AddHttpClient<IProductCatalogClient, HttpProductCatalogClient>(client =>

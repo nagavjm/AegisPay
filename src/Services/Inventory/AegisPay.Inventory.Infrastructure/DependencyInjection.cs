@@ -1,5 +1,6 @@
 using AegisPay.BuildingBlocks.Abstractions;
 using AegisPay.Inventory.Domain;
+using AegisPay.Inventory.Infrastructure.Messaging;
 using AegisPay.Inventory.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -30,6 +31,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<InventoryDbContext>());
         services.AddScoped<IInventoryRepository, InventoryRepository>();
+        services.AddScoped<InventoryInboxProcessor>();
 
         return services;
     }

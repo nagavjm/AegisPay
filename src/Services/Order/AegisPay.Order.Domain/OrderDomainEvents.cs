@@ -15,3 +15,11 @@ public sealed record OrderCancelledDomainEvent(
     DateTime OccurredOnUtc,
     Guid OrderId,
     string Reason) : IDomainEvent;
+
+public sealed record OrderConfirmedDomainEvent(
+    Guid EventId,
+    DateTime OccurredOnUtc,
+    Guid OrderId,
+    Guid CustomerId,
+    decimal TotalAmount,
+    string Currency) : IDomainEvent;

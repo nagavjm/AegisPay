@@ -5,7 +5,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="AegisPay.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\Abstractions\AegisPay.BuildingBlocks.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Contracts\AegisPay.BuildingBlocks.Contracts.csproj" />
     <ProjectReference Include="..\AegisPay.Inventory.Application\AegisPay.Inventory.Application.csproj" />
   </ItemGroup>
 

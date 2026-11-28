@@ -68,6 +68,21 @@ public sealed class OutboxSaveChangesInterceptor : SaveChangesInterceptor
                         cancelled.OrderId.ToString("N"),
                         cancelled.OccurredOnUtc),
 
+                    OrderConfirmedDomainEvent confirmed => new OutboxMessage(
+                        confirmed.EventId,
+                        ServiceBusTopics.Orders,
+                        nameof(OrderConfirmedIntegrationEvent),
+                        JsonSerializer.Serialize(new OrderConfirmedIntegrationEvent(
+                            confirmed.EventId,
+                            confirmed.OccurredOnUtc,
+                            confirmed.OrderId.ToString("N"),
+                            confirmed.OrderId,
+                            confirmed.CustomerId,
+                            confirmed.TotalAmount,
+                            confirmed.Currency)),
+                        confirmed.OrderId.ToString("N"),
+                        confirmed.OccurredOnUtc),
+
                     _ => null
                 };
 
